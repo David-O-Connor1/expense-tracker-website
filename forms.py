@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import SubmitField,StringField,PasswordField,TextAreaField,IntegerField,DateField
+from wtforms import SubmitField,StringField,PasswordField,TextAreaField,FloatField,DateField
 from wtforms.validators import InputRequired,EqualTo
 
 class RegistrationForm(FlaskForm):
@@ -14,8 +14,8 @@ class LoginForm(FlaskForm):
     submit= SubmitField("Submit")
 
 class AddExpenseForm(FlaskForm):
-    amount = StringField("Amount",validators=[InputRequired()])
+    amount = FloatField("Amount",validators=[InputRequired()])
     description = TextAreaField("Description",validators=[InputRequired()])
-    category = IntegerField("Category",validators=[InputRequired()])
+    category = StringField("Category",validators=[InputRequired()])
     date = DateField("Date",validators=[InputRequired()])
     submit= SubmitField("Submit")  

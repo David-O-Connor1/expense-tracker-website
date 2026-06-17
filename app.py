@@ -4,6 +4,7 @@ from database import get_db,close_db
 from werkzeug.security import generate_password_hash,check_password_hash
 from flask_session import Session
 from functools import wraps
+from datetime import datetime
 
 app = Flask(__name__)
 app.teardown_appcontext(close_db)
@@ -34,8 +35,17 @@ def home():
 @login_required
 def dashboard():
     db = get_db()
-    expenses = db.execute("""SELECT * FROM expenses WHERE user_id = ?""",(g.user,)).fetchall()
-    return render_template("dashboard.html",expenses=expenses)
+    expenses = db.execute("""SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC""",(g.user,)).fetchall()
+    total_spent = db.execute("""SELECT SUM(amount) AS total_spent FROM expenses WHERE user_id = ?""",(g.user,)).fetchone()
+    number_of_expenses = db.execute("""SELECT COUNT(*) AS expense_count FROM expenses WHERE user_id = ?""",(g.user,)).fetchone()
+    average_expense = db.execute("""SELECT AVG(amount) AS average_value FROM expenses WHERE user_id = ?""",(g.user,)).fetchone()
+    spending_by_category = db.execute("""SELECT category,SUM(amount) AS total_spent FROM expenses WHERE user_id = ? GROUP BY category""",(g.user,)).fetchall()
+    return render_template("dashboard.html",
+                           expenses=expenses,
+                           total_spent=total_spent,
+                           number_of_expenses=number_of_expenses,
+                           average_expense=average_expense,
+                           spending_by_category=spending_by_category)
 
 @app.route("/register",methods=["GET","POST"])
 def register():
@@ -98,16 +108,10 @@ def add_expense():
         db.execute("""INSERT INTO expenses(amount, description, category, date, user_id) 
                    VALUES(?, ?, ?, ?, ?)""",(amount,description,category,date,g.user))
         db.commit()
+        flash("Expense added!","success")
         return redirect(url_for("dashboard"))
     return render_template("add_expense.html",form=form)
 
-# @app.route("/complete_task/<int:task_id>")
-# @login_required
-# def complete_task(task_id):
-#     db = get_db()
-#     db.execute("""UPDATE tasks SET completed = 1 WHERE id = ? AND user_id = ?""",(task_id,g.user))
-#     db.commit()
-#     return redirect(url_for("dashboard"))
 
 @app.route("/delete_expense/<int:expense_id>")
 @login_required
@@ -115,6 +119,7 @@ def delete_expense(expense_id):
     db = get_db()
     db.execute("""DELETE FROM expenses WHERE id = ? AND user_id = ?""",(expense_id,g.user))
     db.commit()
+    flash("Expense deleted!","success")
     return redirect(url_for("dashboard"))
 
 @app.route("/edit_expense/<int:expense_id>",methods = ["GET","POST"])
@@ -141,9 +146,8 @@ def edit_expense(expense_id):
     if request.method == "GET":
         form.amount.data = expense["amount"]
         form.description.data = expense["description"]
-        form.date.data = expense["date"]
         form.category.data = expense["category"]
+        form.date.data = datetime.strptime(expense["date"], "%Y-%m-%d").date()
     return render_template("edit_expense.html",form=form)
-    
 
     

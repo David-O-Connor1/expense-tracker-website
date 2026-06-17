@@ -20,6 +20,20 @@
     {% endfor %}
 
     <br/>
+    {{ form.date.label }}
+    {{ form.date() }}
+    {% for error in form.date.errors %}
+        {{ error }}
+    {% endfor %}
+
+    <br/>
+    {{ form.category.label }}
+    {{ form.category() }}
+    {% for error in form.category.errors %}
+        {{ error }}
+    {% endfor %}
+
+    <br/>
     {{ form.submit() }}
 </form>
 <p><a href="{{ url_for('dashboard') }}">Cancel</a></p>
