@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block main_content %}
+<h1>Add expense</h1>
+
+<form action="" method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    {{ form.amount.label }}
+    {{ form.amount() }}
+
+    <br/>
+    {{ form.description.label }}
+    {{ form.description() }}
+
+    <br/>
+    {{ form.submit() }}
+</form>
+
+{% endblock %}

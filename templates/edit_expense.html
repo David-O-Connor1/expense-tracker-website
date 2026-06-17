@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block main_content %}
+
+<h1>Edit expense</h1>
+
+<form action="" method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    {{ form.amount.label }}
+    {{ form.amount() }}
+    {% for error in form.amount.errors %}
+        {{ error }}
+    {% endfor %}
+
+    <br/>
+    {{ form.description.label }}
+    {{ form.description() }}
+    {% for error in form.description.errors %}
+        {{ error }}
+    {% endfor %}
+
+    <br/>
+    {{ form.submit() }}
+</form>
+<p><a href="{{ url_for('dashboard') }}">Cancel</a></p>
+
+{% endblock %}

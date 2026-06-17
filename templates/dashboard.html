@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{% block main_content %}
+<h1>Your expenses</h1>
+
+
+<p><a href="{{ url_for('add_expense')}}">Add expense</a></p>
+
+
+{% if expenses %}
+    <table>
+        <tr>
+            <th>Amount</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+        {% for expense in expenses %}
+            <tr>
+                <td>{{ expense["amount"] }}</td>
+                <td>{{ expense["description"]}}</td>
+                <td>{{ expense["category"]}}</td>
+                <td>{{ expense["date"]}}</td>
+                <td>
+                    <a href="{{ url_for('edit_expense', expense_id=expense['id']) }}">Edit</a>
+                    |
+                    <a href="{{ url_for('delete_expense', expense_id=expense['id']) }}">Delete</a>
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% else %}
+    <p>No expenses yet. Click "Add expense" to create your first expense.</p>
+
+{% endif %}
+
+{% endblock %}
